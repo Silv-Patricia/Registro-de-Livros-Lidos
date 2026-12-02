@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro Livros</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+</head>
+
+<body class="pagina-cadastro">
+    <header class="barra-topo">
+
+        <div class="avatar">
+            <img id="foto-usuario" src=" " alt="Avatar do usuário" referrerpolicy="no-referrer">
+        </div>
+
+        <p class="nome-perfil" id="nome-perfil"></p>
+
+        <a href="meuslivros.html">Meu Livros</a>
+
+        <button class="btn-sair" type="button">Sair</button>
+    </header>
+    <form class="card-formulario cadastro-livro" action="cadastro-Livro">
+
+        <div class="caixa-img-capa col-2">
+            <span class="material-symbols-outlined icone-capa"> menu_book </span>
+            <img id="foto-livro" src="" class="foto-livro" alt="">
+        </div>
+
+        <div class="input-arquivo">
+            <input type="file" id="input-capa" accept="image/*">
+        </div>
+
+        <div class="grupo-input col-2">
+            <input type="text" id="livro-ISBN" class="read-only" placeholder=" " readonly tabindex="-1" required>
+            <label for="livro-ISBN ">ISBN:</label>
+        </div>
+
+        <div class="grupo-input">
+            <input class="read-only" type="text" id="livro-nome" placeholder=" " readonly tabindex="-1" required>
+            <label for="livro-nome">Livro:</label>
+        </div>
+
+        <div class="grupo-input">
+            <input class="read-only" type="text" id="livro-autor" placeholder=" " readonly tabindex="-1" required>
+            <label for="livro-autor">Autor:</label>
+        </div>
+
+        <div class="grupo-input">
+            <input class="read-only" type="text" id="livro-ano" placeholder=" " readonly tabindex="-1" required>
+            <label for="livro-ano">Ano Lançamento:</label>
+        </div>
+
+        <div class="grupo-input">
+            <input class="read-only" type="text" id="livro-editora" placeholder=" " readonly tabindex="-1" required>
+            <label for="livro-editora">Editora:</label>
+        </div>
+
+        <button class="btn-limpar" id="cancelar-capa" type="button">Cancelar</button>
+        <button class="btn-cadastrar" id="salvar-capa" type="submit">Salvar Capa</button>
+    </form>
+
+    <p class="autoria"><a target="_blank" href="https://github.com/Silv-Patricia">&copy; Patrícia Silva</a></p>
+
+    <script type="module" src="editarCapa.js"></script>
+</body>
+
+</html>

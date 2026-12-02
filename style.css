@@ -7,6 +7,8 @@
     --cor-placeholders: #d5ccc7;
     --cor-quase-branco: #e2dfdd;
     --cor-card-cadastro: #4b413f;
+    --cor-card-sec: #3b2f2d;
+;
     --cor-label-read-only: #B5B0AE;
 }
 
@@ -46,7 +48,8 @@ body.pagina-login {
 }
 
 h1,
-h2 {
+h2,
+h3 {
     padding: 4px;
     border-radius: 15px;
     color: var(--cor-marrom-claro);
@@ -81,6 +84,23 @@ button:hover {
     background-color: var(--cor-titulo);
 }
 
+.titulo-lista {
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.titulo-lista+.card-formulario {
+    margin: auto 0;
+}
+
+.mensagem-status {
+    color: var(--cor-escura-fundo);
+    font-size: 20px;
+    background-color: var(--cor-titulo);
+    padding: 10px;
+    border-radius: 10px;
+}
 
 .card-formulario {
     display: flex;
@@ -92,6 +112,55 @@ button:hover {
     background-color: var(--cor-card-cadastro);
     border-radius: 15px;
     box-shadow: 0 5px 20px rgba(0, 0, 0, 0.8);
+}
+
+.tipo-grid {
+    max-width: 1100px;
+    width: 90%;
+}
+
+.info-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-self: center;
+}
+
+.info-card h3 {
+    font-size: 22px;
+}
+
+.grid-livros {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    color: var(--cor-placeholders);
+    gap: 25px;
+    width: 100%
+}
+
+.card-livro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--cor-card-sec);
+    border: 2px solid var(--cor-card-sec);
+    padding: 20px;
+    border-radius: 12px;
+    gap: 15px;
+}
+
+.acoes-card {
+    display: flex;
+    gap: 10px;
+    width: 250px;
+    max-width: 300px;
+}
+
+
+.info-card p:last-child {
+    text-align: justify;
+    margin-top: 6px;
+    line-height: 1.5;
 }
 
 .barra-topo {
@@ -205,7 +274,7 @@ button:hover {
     user-select: none;
 }
 
-.read-only label{
+.read-only label {
     background-color: var(--cor-label-read-only);
 }
 
@@ -296,6 +365,10 @@ button:hover {
 .caixa-img-capa img[src=""],
 .caixa-img-capa img:not([src]) {
     display: none;
+}
+
+.input-arquivo{
+    
 }
 
 @media (max-width: 600px) {

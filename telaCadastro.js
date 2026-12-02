@@ -48,15 +48,25 @@ const inputAno = document.getElementById("livro-ano");
 const inputEditora = document.getElementById("livro-editora");
 
 let sinopseAtual = null;
+let isbnValidoEncontrado = null;
 
 imgCapaLivro.addEventListener("error", () => {
     imgCapaLivro.setAttribute("src", "");
 });
 
+function limparDadosDoLivro() {
+    inputNome.value = "";
+    inputAutor.value = "";
+    inputAno.value = "";
+    inputEditora.value = "";
+    imgCapaLivro.setAttribute("src", "");
+    sinopseAtual = null;
+    isbnValidoEncontrado = null;
+}
+
 // Busca capa ou sinopse
 async function buscarExtrasGoogleBooks(isbnLimpo, tituloLivro, primeiroAutor) {
     try {
-        // 1ª tentativa: busca pelo ISBN exato
         let url = `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbnLimpo}&key=${googleBooksKey}`;
         let resposta = await fetch(url);
 
@@ -68,7 +78,6 @@ async function buscarExtrasGoogleBooks(isbnLimpo, tituloLivro, primeiroAutor) {
         let dados = await resposta.json();
         let info = dados.items?.[0]?.volumeInfo;
 
-        // busca Título principal + Autor
         if ((!info || !info.imageLinks) && tituloLivro) {
             const tituloCurto = tituloLivro.split(/[:-]/)[0].trim();
 
@@ -99,11 +108,12 @@ async function buscarExtrasGoogleBooks(isbnLimpo, tituloLivro, primeiroAutor) {
     }
 }
 
-// Busca principal por ISBN (BrasilAPI + plano B Google Books só se faltar capa ou sinopse)
+// Busca principal por ISBN
 async function buscarLivroPorISBN(isbnDigitado) {
     const isbnLimpo = isbnDigitado.replace(/\D/g, "");
 
     if (isbnLimpo.length !== 10 && isbnLimpo.length !== 13) {
+        limparDadosDoLivro();
         return;
     }
 
@@ -111,6 +121,7 @@ async function buscarLivroPorISBN(isbnDigitado) {
         const resposta = await fetch(`https://brasilapi.com.br/api/isbn/v1/${isbnLimpo}`);
 
         if (!resposta.ok) {
+            limparDadosDoLivro();
             alert("Livro não encontrado para este ISBN.");
             return;
         }
@@ -140,7 +151,11 @@ async function buscarLivroPorISBN(isbnDigitado) {
 
         imgCapaLivro.setAttribute("src", urlCapa);
 
+        // Marca este ISBN como válido e encontrado na API
+        isbnValidoEncontrado = isbnLimpo;
+
     } catch (erro) {
+        limparDadosDoLivro();
         console.error("Erro ao consultar a BrasilAPI:", erro);
     }
 }
@@ -149,24 +164,50 @@ inputISBN.addEventListener("blur", () => {
     buscarLivroPorISBN(inputISBN.value);
 });
 
-// enviar ao supabase
+// Enviar ao Supabase com validação de ISBN válido e verificação de duplicidade
 formCadastro.addEventListener("submit", async (evento) => {
     evento.preventDefault();
 
     if (!usuarioLogado) return;
 
-    const novoLivro = {
-        user_id: usuarioLogado.uid,
-        isbn: inputISBN.value.trim(),
-        titulo: inputNome.value.trim(),
-        autor: inputAutor.value.trim(),
-        ano_lancamento: inputAno.value.trim(),
-        editora: inputEditora.value.trim(),
-        capa_url: imgCapaLivro.getAttribute("src") || null,
-        sinopse: sinopseAtual
-    };
+    const isbnLimpo = inputISBN.value.replace(/\D/g, "");
+
+    // só cadastra se o ISBN atual foi realmente encontrado
+    if (!isbnValidoEncontrado || isbnLimpo !== isbnValidoEncontrado) {
+        alert("Digite um ISBN válido e aguarde os dados do livro carregarem antes de cadastrar.");
+        return;
+    }
 
     try {
+        // verifica no Supabase se este usuário já cadastrou esse ISBN
+        const { data: livroExistente, error: erroBusca } = await supabase
+            .from("livros")
+            .select("id")
+            .eq("isbn", isbnLimpo)
+            .maybeSingle();
+
+        if (erroBusca) {
+            console.error("Erro ao verificar ISBN:", erroBusca);
+            alert("Não foi possível verificar se o livro já existe.");
+            return;
+        }
+
+        if (livroExistente) {
+            alert("Este livro (ISBN) já está cadastrado na sua lista!");
+            return;
+        }
+
+        const novoLivro = {
+            user_id: usuarioLogado.uid,
+            isbn: isbnLimpo,
+            titulo: inputNome.value.trim(),
+            autor: inputAutor.value.trim(),
+            ano_lancamento: inputAno.value.trim(),
+            editora: inputEditora.value.trim(),
+            capa_url: imgCapaLivro.getAttribute("src") || null,
+            sinopse: sinopseAtual
+        };
+
         const { error } = await supabase
             .from("livros")
             .insert([novoLivro]);
@@ -178,10 +219,7 @@ formCadastro.addEventListener("submit", async (evento) => {
         }
 
         alert("Livro cadastrado com sucesso!");
-
-        formCadastro.reset();
-        imgCapaLivro.setAttribute("src", "");
-        sinopseAtual = null;
+        limparFormulario();
 
     } catch (erro) {
         console.error("Erro inesperado:", erro);
@@ -193,14 +231,16 @@ const btnLimpar = document.querySelector(".btn-limpar");
 
 function limparFormulario() {
     formCadastro.reset();
-    imgCapaLivro.setAttribute("src", "");
-    sinopseAtual = null;
+    limparDadosDoLivro();
 }
 
 btnLimpar.addEventListener("click", limparFormulario);
 
-
 inputISBN.addEventListener("input", () => {
+    inputISBN.value = inputISBN.value.replace(/[^0-9-]/g, "");
+
+    isbnValidoEncontrado = null;
+
     if (inputISBN.value.trim() === "") {
         limparFormulario();
     }
