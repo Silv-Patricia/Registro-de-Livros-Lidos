@@ -367,10 +367,6 @@ button:hover {
     display: none;
 }
 
-.input-arquivo{
-    
-}
-
 @media (max-width: 600px) {
     .cadastro-livro {
         grid-template-columns: 1fr;
