@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
 export const googleBooksKey = "AIzaSyAzSdW681R2_5RNiELkuPuwrShw8dQFeIA";
 
 const firebaseConfig = {
@@ -17,13 +17,3 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const provider = new GoogleAuthProvider();
-
-const supabaseUrl = "https://ovpsvbmyeumduhbpshev.supabase.co";
-const supabaseKey = "sb_publishable_94nR-RoNHRzhnptI4QmoNw_dWHUlPe6";
-
-export const supabase = createClient(supabaseUrl, supabaseKey, {
-    accessToken: async () => {
-        const usuario = auth.currentUser;
-        return usuario ? await usuario.getIdToken() : null;
-    }
-});

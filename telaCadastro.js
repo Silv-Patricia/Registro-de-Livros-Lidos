@@ -1,5 +1,5 @@
 import { signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth, supabase, googleBooksKey } from "./config.js";
+import { auth, googleBooksKey } from "./config.js";
 
 function verificarSessao() {
     const sessaoSalva = localStorage.getItem("Usuario");
@@ -164,7 +164,7 @@ inputISBN.addEventListener("blur", () => {
     buscarLivroPorISBN(inputISBN.value);
 });
 
-// Enviar ao Supabase com validação de ISBN válido e verificação de duplicidade
+// Enviar ao PHP/MySQL via AJAX (fetch)
 formCadastro.addEventListener("submit", async (evento) => {
     evento.preventDefault();
 
@@ -172,49 +172,35 @@ formCadastro.addEventListener("submit", async (evento) => {
 
     const isbnLimpo = inputISBN.value.replace(/\D/g, "");
 
-    // só cadastra se o ISBN atual foi realmente encontrado
     if (!isbnValidoEncontrado || isbnLimpo !== isbnValidoEncontrado) {
         alert("Digite um ISBN válido e aguarde os dados do livro carregarem antes de cadastrar.");
         return;
     }
 
+    const novoLivro = {
+        user_id: usuarioLogado.uid,
+        isbn: isbnLimpo,
+        titulo: inputNome.value.trim(),
+        autor: inputAutor.value.trim(),
+        ano_lancamento: inputAno.value.trim(),
+        editora: inputEditora.value.trim(),
+        capa_url: imgCapaLivro.getAttribute("src") || null,
+        sinopse: sinopseAtual
+    };
+
     try {
-        // verifica no Supabase se este usuário já cadastrou esse ISBN
-        const { data: livroExistente, error: erroBusca } = await supabase
-            .from("livros")
-            .select("id")
-            .eq("isbn", isbnLimpo)
-            .maybeSingle();
+        const resposta = await fetch("api/cadastrar_livro.php", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(novoLivro)
+        });
 
-        if (erroBusca) {
-            console.error("Erro ao verificar ISBN:", erroBusca);
-            alert("Não foi possível verificar se o livro já existe.");
-            return;
-        }
+        const resultado = await resposta.json();
 
-        if (livroExistente) {
-            alert("Este livro (ISBN) já está cadastrado na sua lista!");
-            return;
-        }
-
-        const novoLivro = {
-            user_id: usuarioLogado.uid,
-            isbn: isbnLimpo,
-            titulo: inputNome.value.trim(),
-            autor: inputAutor.value.trim(),
-            ano_lancamento: inputAno.value.trim(),
-            editora: inputEditora.value.trim(),
-            capa_url: imgCapaLivro.getAttribute("src") || null,
-            sinopse: sinopseAtual
-        };
-
-        const { error } = await supabase
-            .from("livros")
-            .insert([novoLivro]);
-
-        if (error) {
-            console.error("Erro ao salvar no Supabase:", error);
-            alert("Erro ao cadastrar livro: " + error.message);
+        if (!resposta.ok) {
+            alert(resultado.erro || "Erro ao cadastrar livro.");
             return;
         }
 
@@ -223,7 +209,7 @@ formCadastro.addEventListener("submit", async (evento) => {
 
     } catch (erro) {
         console.error("Erro inesperado:", erro);
-        alert("Não foi possível conectar ao Supabase.");
+        alert("Não foi possível conectar ao servidor PHP.");
     }
 });
 

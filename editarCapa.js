@@ -1,5 +1,5 @@
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { auth, supabase } from "./config.js";
+import { auth } from "./config.js";
 
 function verificarSessao() {
     const sessaoSalva = localStorage.getItem("Usuario");
@@ -63,16 +63,17 @@ cancelar.addEventListener("click", () => {
 });
 
 async function carregarLivroParaEdicao() {
-    try {
-        const { data: livro, error } = await supabase
-            .from("livros")
-            .select("*")
-            .eq("id", idLivro)
-            .single();
+    if (!usuarioLogado) return;
 
-        if (error) {
-            console.error("Erro ao buscar livro:", error);
-            alert("Não foi possível carregar os dados do livro.");
+    try {
+        const resposta = await fetch(
+            `api/buscar_livro.php?id=${encodeURIComponent(idLivro)}&user_id=${encodeURIComponent(usuarioLogado.uid)}`
+        );
+        const livro = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(livro.erro || "Não foi possível carregar os dados do livro.");
+            window.location.href = "meuslivros.html";
             return;
         }
 
@@ -85,7 +86,7 @@ async function carregarLivroParaEdicao() {
 
     } catch (erro) {
         console.error("Erro inesperado:", erro);
-        alert("Erro ao conectar com o Supabase.");
+        alert("Erro ao conectar com o servidor PHP.");
     }
 }
 
@@ -98,7 +99,7 @@ onAuthStateChanged(auth, (user) => {
 const formEditar = document.querySelector(".cadastro-livro");
 const inputCapa = document.getElementById("input-capa");
 
-// 1. Mostra a prévia da nova capa assim que o usuário escolhe o arquivo
+// Prévia da nova capa
 inputCapa.addEventListener("change", () => {
     const arquivo = inputCapa.files[0];
     if (arquivo) {
@@ -106,7 +107,7 @@ inputCapa.addEventListener("change", () => {
     }
 });
 
-// 2. Função que redimensiona e comprime a imagem para JPEG antes do upload
+// Comprime a imagem para JPEG antes do upload
 function comprimirImagem(arquivo, larguraMaxima = 500, qualidade = 0.75) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -115,7 +116,6 @@ function comprimirImagem(arquivo, larguraMaxima = 500, qualidade = 0.75) {
         img.onload = () => {
             URL.revokeObjectURL(urlTemporaria);
 
-            // Mantém a proporção original da capa para não esticar
             let largura = img.width;
             let altura = img.height;
 
@@ -124,7 +124,6 @@ function comprimirImagem(arquivo, larguraMaxima = 500, qualidade = 0.75) {
                 largura = larguraMaxima;
             }
 
-            // Desenha a imagem reduzida em um canvas invisível
             const canvas = document.createElement("canvas");
             canvas.width = largura;
             canvas.height = altura;
@@ -132,7 +131,7 @@ function comprimirImagem(arquivo, larguraMaxima = 500, qualidade = 0.75) {
             const ctx = canvas.getContext("2d");
             ctx.drawImage(img, 0, 0, largura, altura);
 
-            // Converte o desenho do canvas em arquivo JPEG comprimido (75% de qualidade)
+           // 75% de qualidade
             canvas.toBlob(
                 (blob) => {
                     if (blob) resolve(blob);
@@ -161,38 +160,23 @@ formEditar.addEventListener("submit", async (evento) => {
     if (!usuarioLogado) return;
 
     try {
-        // Comprime a imagem 75% qualidade
+        // 75% de qualidade
         const imagemComprimida = await comprimirImagem(arquivoOriginal, 500, 0.75);
 
-        const caminhoArquivo = `${usuarioLogado.uid}/${idLivro}.jpg`;
+       const formData = new FormData();
+        formData.append("id", idLivro);
+        formData.append("user_id", usuarioLogado.uid);
+        formData.append("capa", imagemComprimida, `${idLivro}.jpg`);
 
-        const { error: erroUpload } = await supabase.storage
-            .from("capas-livros")
-            .upload(caminhoArquivo, imagemComprimida, {
-                contentType: "image/jpeg",
-                upsert: true
-            });
+        const resposta = await fetch("api/atualizar_capa.php", {
+            method: "POST",
+            body: formData
+        });
 
-        if (erroUpload) {
-            console.error("Erro no upload:", erroUpload);
-            alert("Erro ao enviar imagem: " + erroUpload.message);
-            return;
-        }
+        const resultado = await resposta.json();
 
-        const { data: dadosUrl } = supabase.storage
-            .from("capas-livros")
-            .getPublicUrl(caminhoArquivo);
-
-        const urlFinal = `${dadosUrl.publicUrl}?t=${Date.now()}`;
-
-        const { error: erroUpdate } = await supabase
-            .from("livros")
-            .update({ capa_url: urlFinal })
-            .eq("id", idLivro);
-
-        if (erroUpdate) {
-            console.error("Erro ao atualizar livro:", erroUpdate);
-            alert("Erro ao salvar nova capa no banco.");
+        if (!resposta.ok) {
+            alert(resultado.erro || "Erro ao salvar nova capa.");
             return;
         }
 
