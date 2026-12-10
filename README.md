@@ -28,30 +28,35 @@
 <table align="center">
   <tr>
     <td align="center" width="50%">
-      <img src="assets/Screenshots/login.png" alt="Tela de Login com Google" width="100%" />
+      <img src="assets/Screenshots/Tela_Login.png" alt="Tela de Login com Google" width="100%" />
       <br />
       <strong>Tela de Login (<code>index.html</code>)</strong>
       <br />
       <sub>Autenticação com conta Google via Firebase Authentication</sub>
     </td>
     <td align="center" width="50%">
-      <img src="assets/Screenshots/cadastro.png" alt="Tela de Cadastro por ISBN" width="100%" />
+      <img src="assets/Screenshots/Tela_Cadastro.png" alt="Tela de Cadastro por ISBN" width="100%" />
       <br />
       <strong>Cadastro por ISBN (<code>cadastro.html</code>)</strong>
       <br />
       <sub>Busca automática via Google Books API e seleção de status</sub>
     </td>
   </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="assets/Screenshots/meus-livros.png" alt="Tela Meus Livros com filtros" width="100%" />
+ <tr>
+    <td align="center" colspan="2">
+      <img src="assets/Screenshots/Meus_Livros1.png" alt="Tela Meus Livros - Parte 1" width="75%" />
+      <br />
+      <img src="assets/Screenshots/Meus_Livros2.png" alt="Tela Meus Livros - Parte 2" width="75%" />
       <br />
       <strong>Meus Livros (<code>meuslivros.html</code>)</strong>
       <br />
       <sub>Estante pessoal com filtros assíncronos (Todos, Lidos e Quero ler)</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="assets/Screenshots/editar.png" alt="Tela de Edição de Livro" width="100%" />
+  </tr>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="assets/Screenshots/Editar.png" alt="Tela de Edição de Livro" width="50%" />
       <br />
       <strong>Edição de Livro (<code>editar.html</code>)</strong>
       <br />
