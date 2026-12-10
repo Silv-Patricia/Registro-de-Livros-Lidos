@@ -11,13 +11,11 @@ if (empty($id) || empty($userId)) {
     exit;
 }
 
-// Garante que o status seja sempre um dos valores válidos do ENUM no MySQL
 if ($status !== "Lido" && $status !== "Quero ler") {
     $status = "Lido";
 }
 
 try {
-    // 1. Confirma se o livro existe e pertence ao usuário
     $stmtVerifica = $pdo->prepare("SELECT id FROM livros WHERE id = :id AND user_id = :user_id");
     $stmtVerifica->execute([":id" => $id, ":user_id" => $userId]);
 
@@ -27,7 +25,6 @@ try {
         exit;
     }
 
-    // 2. Verifica se o usuário enviou uma nova imagem de capa
     $enviouCapa = isset($_FILES["capa"]) && $_FILES["capa"]["error"] === UPLOAD_ERR_OK;
 
     if ($enviouCapa) {
@@ -48,7 +45,6 @@ try {
 
         $urlCapa = "uploads/capas/" . $nomeArquivo . "?t=" . time();
 
-        // Atualiza capa E status de leitura
         $sqlUpdate = "UPDATE livros
                       SET capa_url = :capa_url, status_leitura = :status_leitura
                       WHERE id = :id AND user_id = :user_id";
