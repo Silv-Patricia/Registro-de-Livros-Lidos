@@ -1,10 +1,11 @@
 <?php
 header("Content-Type: application/json; charset=UTF-8");
 
-$host = "sql211.infinityfree.com";
-$banco = "if0_43593022_meus_livros";
-$usuario = "if0_43593022";
-$senha = "f0biL55eFi";
+// senha e dados meramente ilustrativos
+$host = "SEU_HOST";
+$banco = "SEU_BANCO";
+$usuario = "SEU_USUARIO";
+$senha = "SUA_SENHA";
 
 try {
     $pdo = new PDO(
