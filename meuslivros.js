@@ -38,16 +38,22 @@ if (usuarioLogado) {
 const btnSair = document.querySelector(".btn-sair");
 btnSair.addEventListener("click", fazerLogout);
 
-
 const listaLivros = document.getElementById("lista-livros");
 
-async function carregarLivros() {
+let filtroAtual = "todos";
+
+async function carregarLivros(filtro = filtroAtual) {
     if (!usuarioLogado) return;
 
     listaLivros.innerHTML = "<p class='mensagem-status'>Carregando seus livros...</p>";
 
     try {
-        const resposta = await fetch(`api/listar_livros.php?user_id=${encodeURIComponent(usuarioLogado.uid)}`);
+        let url = `api/listar_livros.php?user_id=${encodeURIComponent(usuarioLogado.uid)}&_t=${Date.now()}`;
+        if (filtro !== "todos") {
+            url += `&status=${encodeURIComponent(filtro)}`;
+        }
+
+        const resposta = await fetch(url, { cache: "no-store" });
         const livros = await resposta.json();
 
         if (!resposta.ok) {
@@ -57,7 +63,10 @@ async function carregarLivros() {
         }
 
         if (!livros || livros.length === 0) {
-            listaLivros.innerHTML = "<p class='mensagem-status'>Você ainda não cadastrou nenhum livro.</p>";
+            const mensagemVazia = filtro === "todos"
+                ? "Você ainda não cadastrou nenhum livro."
+                : `Nenhum livro encontrado em "${filtro}".`;
+            listaLivros.innerHTML = `<p class='mensagem-status'>${mensagemVazia}</p>`;
             return;
         }
 
@@ -76,6 +85,7 @@ async function carregarLivros() {
                     ${conteudoCapa}
                 </div>
                 <div class="info-card">
+                    <span class="badge-status">${livro.status_leitura || "Lido"}</span>
                     <h3>${livro.titulo}</h3>
                     <p><strong>Autor:</strong> ${livro.autor || "Não informado"}</p>
                     <p><strong>Editora:</strong> ${livro.editora || "Não informada"}</p>
@@ -84,7 +94,7 @@ async function carregarLivros() {
                     <p><strong>Sinopse:</strong> ${livro.sinopse || "Não informado"}</p>
                 </div>
                 <div class="acoes-card">
-                    <button class="btn-editar" type="button">Editar Capa</button>
+                    <button class="btn-editar" type="button">Editar</button>
                     <button class="btn-excluir" type="button">Excluir</button>
                 </div>
             `;
@@ -94,7 +104,7 @@ async function carregarLivros() {
 
             const btnEditar = card.querySelector(".btn-editar");
             btnEditar.addEventListener("click", () => {
-                window.location.href = `editarcapa.html?id=${livro.id}`;
+                window.location.href = `editar.html?id=${livro.id}`;
             });
 
             listaLivros.appendChild(card);
@@ -104,6 +114,17 @@ async function carregarLivros() {
         listaLivros.innerHTML = "<p class='mensagem-status'>Erro ao conectar com o servidor.</p>";
     }
 }
+
+const botoesFiltro = document.querySelectorAll(".btn-filtro");
+botoesFiltro.forEach((botao) => {
+    botao.addEventListener("click", () => {
+        botoesFiltro.forEach((b) => b.classList.remove("ativo"));
+        botao.classList.add("ativo");
+
+        filtroAtual = botao.dataset.filtro;
+        carregarLivros(filtroAtual);
+    });
+});
 
 async function excluirLivro(idLivro, tituloLivro) {
     const confirmou = confirm(`Tem certeza que deseja excluir "${tituloLivro}"?`);
@@ -134,8 +155,15 @@ async function excluirLivro(idLivro, tituloLivro) {
         alert("Erro ao conectar com o servidor.");
     }
 }
+
 onAuthStateChanged(auth, (user) => {
     if (user) {
+        carregarLivros();
+    }
+});
+
+window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted && usuarioLogado) {
         carregarLivros();
     }
 });

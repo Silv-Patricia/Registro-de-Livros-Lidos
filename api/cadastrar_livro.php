@@ -23,8 +23,14 @@ try {
         exit;
     }
 
-    $sqlInsert = "INSERT INTO livros (user_id, isbn, titulo, autor, ano_lancamento, editora, capa_url, sinopse)
-                  VALUES (:user_id, :isbn, :titulo, :autor, :ano_lancamento, :editora, :capa_url, :sinopse)";
+    $status = $dados["status_leitura"] ?? "Lido";
+
+    if ($status !== "Lido" && $status !== "Quero ler") {
+        $status = "Lido";
+    }
+
+    $sqlInsert = "INSERT INTO livros (user_id, isbn, titulo, autor, ano_lancamento, editora, capa_url, sinopse, status_leitura)
+                  VALUES (:user_id, :isbn, :titulo, :autor, :ano_lancamento, :editora, :capa_url, :sinopse, :status_leitura)";
 
     $stmtInsert = $pdo->prepare($sqlInsert);
     $stmtInsert->execute([
@@ -35,7 +41,8 @@ try {
         ":ano_lancamento" => $dados["ano_lancamento"] ?? null,
         ":editora"        => $dados["editora"] ?? null,
         ":capa_url"       => $dados["capa_url"] ?? null,
-        ":sinopse"        => $dados["sinopse"] ?? null
+        ":sinopse"        => $dados["sinopse"] ?? null,
+        ":status_leitura" => $status
     ]);
 
     echo json_encode(["sucesso" => true, "id" => $pdo->lastInsertId()]);

@@ -112,7 +112,13 @@ async function buscarExtrasGoogleBooks(isbnLimpo, tituloLivro, primeiroAutor) {
 async function buscarLivroPorISBN(isbnDigitado) {
     const isbnLimpo = isbnDigitado.replace(/\D/g, "");
 
+    if (isbnLimpo === "") {
+        limparDadosDoLivro();
+        return;
+    }
+
     if (isbnLimpo.length !== 10 && isbnLimpo.length !== 13) {
+        alert(`ISBN inválido! Um ISBN precisa ter 10 ou 13 números (você digitou ${isbnLimpo.length}).`);
         limparDadosDoLivro();
         return;
     }
@@ -160,7 +166,7 @@ async function buscarLivroPorISBN(isbnDigitado) {
     }
 }
 
-inputISBN.addEventListener("blur", () => {
+inputISBN.addEventListener("change", () => {
     buscarLivroPorISBN(inputISBN.value);
 });
 
@@ -177,9 +183,12 @@ formCadastro.addEventListener("submit", async (evento) => {
         return;
     }
 
+    const statusSelecionado = document.querySelector('input[name="status-leitura"]:checked')?.value || "Lido";
+
     const novoLivro = {
         user_id: usuarioLogado.uid,
         isbn: isbnLimpo,
+        status_leitura: statusSelecionado,
         titulo: inputNome.value.trim(),
         autor: inputAutor.value.trim(),
         ano_lancamento: inputAno.value.trim(),

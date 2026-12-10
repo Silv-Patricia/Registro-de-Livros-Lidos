@@ -8,7 +8,7 @@
     --cor-quase-branco: #e2dfdd;
     --cor-card-cadastro: #4b413f;
     --cor-card-sec: #3b2f2d;
-;
+    ;
     --cor-label-read-only: #B5B0AE;
 }
 
@@ -396,4 +396,101 @@ select {
 textarea {
     min-height: 80px;
     resize: vertical;
+}
+
+.input-arquivo {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.input-arquivo input[type="file"] {
+    display: none;
+}
+
+.btn-escolher-capa {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 180px;
+    height: 35px;
+    background-color: var(--cor-marrom-claro);
+    color: var(--cor-escura-fundo);
+    border: 1px solid var(--cor-escura-fundo);
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-escolher-capa:hover {
+    background-color: var(--cor-titulo);
+}
+
+.grupo-radio {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+    margin: 5px 0;
+}
+
+.opcao-radio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    background-color: var(--cor-card-sec);
+    color: var(--cor-marrom-claro);
+    border: 2px solid var(--cor-placeholders);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.opcao-radio input[type="radio"] {
+    accent-color: var(--cor-titulo);
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.opcao-radio:has(input:checked) {
+    background-color: var(--cor-titulo);
+    color: var(--cor-escura-fundo);
+    border-color: var(--cor-escura-fundo);
+    font-weight: bold;
+}
+
+.filtros-livros {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 10px 0 20px;
+}
+
+.btn-filtro {
+    width: auto;
+    padding: 0 20px;
+    height: 36px;
+    font-size: 14px;
+}
+
+.btn-filtro.ativo {
+    background-color: var(--cor-titulo);
+    font-weight: bold;
+}
+
+.badge-status {
+    align-self: flex-start;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    background-color: var(--cor-titulo);
+    color: var(--cor-escura-fundo);
+    margin-bottom: 6px;
 }

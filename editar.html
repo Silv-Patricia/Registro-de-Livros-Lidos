@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro Livros</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
 </head>
 
@@ -18,7 +18,7 @@
 
         <p class="nome-perfil" id="nome-perfil"></p>
 
-        <a href="meuslivros.html">Meus  bn Livros</a>
+        <a href="meuslivros.html">Meus Livros</a>
 
         <button class="btn-sair" type="button">Sair</button>
     </header>
@@ -29,13 +29,26 @@
             <img id="foto-livro" src="" class="foto-livro" alt="">
         </div>
 
-        <div class="input-arquivo">
+        <div class="input-arquivo col-2">
+            <label for="input-capa" class="btn-escolher-capa">Escolher Capa</label>
             <input type="file" id="input-capa" accept="image/*">
         </div>
 
-        <div class="grupo-input col-2">
+        <div class="grupo-input">
             <input type="text" id="livro-ISBN" class="read-only" placeholder=" " readonly tabindex="-1" required>
             <label for="livro-ISBN ">ISBN:</label>
+        </div>
+
+         <div class="grupo-radio">
+            <label class="opcao-radio">
+                <input type="radio" name="status-leitura" value="Lido" checked>
+                <span>Lido</span>
+            </label>
+
+            <label class="opcao-radio">
+                <input type="radio" name="status-leitura" value="Quero ler">
+                <span>Quero ler</span>
+            </label>
         </div>
 
         <div class="grupo-input">
@@ -58,13 +71,13 @@
             <label for="livro-editora">Editora:</label>
         </div>
 
-        <button class="btn-limpar" id="cancelar-capa" type="button">Cancelar</button>
-        <button class="btn-cadastrar" id="salvar-capa" type="submit">Salvar Capa</button>
+        <button class="btn-limpar" id="cancelar-capa" type="button">Cancelar Edição</button>
+        <button class="btn-cadastrar" id="salvar-capa" type="submit">Salvar Edição</button>
     </form>
 
     <p class="autoria"><a target="_blank" href="https://github.com/Silv-Patricia">&copy; Patrícia Silva</a></p>
 
-    <script type="module" src="editarCapa.js"></script>
+    <script type="module" src="editar.js?"></script>
 </body>
 
 </html>
